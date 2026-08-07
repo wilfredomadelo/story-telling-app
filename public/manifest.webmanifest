@@ -1,0 +1,36 @@
+{
+  "name": "Marginalia — read and write serialized stories",
+  "short_name": "Marginalia",
+  "description": "A reading app for serialized fiction. Follow ongoing stories chapter by chapter, build a shelf, and publish your own.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f0e6",
+  "theme_color": "#f4f0e6",
+  "categories": ["books", "entertainment", "social"],
+  "icons": [
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My library",
+      "url": "/library"
+    },
+    {
+      "name": "Keep writing",
+      "url": "/write"
+    }
+  ]
+}

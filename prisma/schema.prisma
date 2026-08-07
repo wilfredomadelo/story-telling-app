@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          UserRole  @default(READER)
+  handle        String?   @unique
+  stories       Story[]   @relation("AuthorStories")
+  libraryItems  LibraryItem[]
+  progress      StoryProgress[]
+  comments      Comment[]
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+enum UserRole {
+  READER
+  AUTHOR
+  ADMIN
+}
+
+model Story {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  tagline     String
+  blurb       String
+  cover       String
+  genre       Genre
+  status      StoryStatus @default(ONGOING)
+  mature      Boolean     @default(false)
+  reads       Int         @default(0)
+  votes       Int         @default(0)
+  comments    Int         @default(0)
+  tags        String[]    @default([])
+  author      User        @relation("AuthorStories", fields: [authorId], references: [id])
+  authorId    String
+  chapters    Chapter[]
+  library     LibraryItem[]
+  progress    StoryProgress[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+enum Genre {
+  Romance
+  Fantasy
+  ScienceFiction
+  TeenFiction
+  Paranormal
+  Mystery
+  Adventure
+  Contemporary
+}
+
+enum StoryStatus {
+  ONGOING
+  COMPLETED
+}
+
+model Chapter {
+  id        String   @id @default(cuid())
+  story     Story    @relation(fields: [storyId], references: [id])
+  storyId   String
+  number    Int
+  title     String
+  content   String
+  words     Int
+  published DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([storyId, number])
+}
+
+model LibraryItem {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  story     Story    @relation(fields: [storyId], references: [id])
+  storyId   String
+  addedAt   DateTime @default(now())
+
+  @@unique([userId, storyId])
+}
+
+model StoryProgress {
+  id         String   @id @default(cuid())
+  user       User     @relation(fields: [userId], references: [id])
+  userId     String
+  story      Story    @relation(fields: [storyId], references: [id])
+  storyId    String
+  chapter    Int
+  percent    Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, storyId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  story     Story    @relation(fields: [storyId], references: [id])
+  storyId   String
+  content   String
+  likes     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+  oauth_token_secret String?
+  oauth_token        String?
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
